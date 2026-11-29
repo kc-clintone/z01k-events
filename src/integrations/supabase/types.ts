@@ -178,6 +178,7 @@ export type Database = {
       registrations: {
         Row: {
           answers: Json
+          checked_in_at: string | null
           created_at: string
           email: string
           event_id: string
@@ -186,12 +187,15 @@ export type Database = {
           id: string
           linkedin_url: string | null
           phone: string
+          reminder_sent_at: string | null
           status: Database["public"]["Enums"]["registration_status"]
           ticket_code: string
           tier_id: string | null
+          user_id: string | null
         }
         Insert: {
           answers?: Json
+          checked_in_at?: string | null
           created_at?: string
           email: string
           event_id: string
@@ -200,12 +204,15 @@ export type Database = {
           id?: string
           linkedin_url?: string | null
           phone: string
+          reminder_sent_at?: string | null
           status?: Database["public"]["Enums"]["registration_status"]
           ticket_code: string
           tier_id?: string | null
+          user_id?: string | null
         }
         Update: {
           answers?: Json
+          checked_in_at?: string | null
           created_at?: string
           email?: string
           event_id?: string
@@ -214,9 +221,11 @@ export type Database = {
           id?: string
           linkedin_url?: string | null
           phone?: string
+          reminder_sent_at?: string | null
           status?: Database["public"]["Enums"]["registration_status"]
           ticket_code?: string
           tier_id?: string | null
+          user_id?: string | null
         }
         Relationships: [
           {

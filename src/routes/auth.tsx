@@ -11,11 +11,11 @@ import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
+    redirect: typeof search.redirect === "string" ? search.redirect : undefined,
+  }),
   head: () => ({
-    meta: [
-      { title: "Admin Sign in — Zone01 Kisumu Events" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Sign in — Zone01 Kisumu Events" }, { name: "robots", content: "noindex" }],
   }),
   component: Auth,
 });
@@ -25,25 +25,48 @@ const schema = z.object({
   password: z.string().min(6, "Min 6 characters").max(128),
 });
 
+/** Only same-origin paths; everything else is ignored (open-redirect safe). */
+function safeRedirect(raw: string | undefined): string | null {
+  if (raw && raw.startsWith("/") && !raw.startsWith("//")) return raw;
+  return null;
+}
+
+async function isAdminUser(userId: string): Promise<boolean> {
+  const { data } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "admin")
+    .maybeSingle();
+  return !!data;
+}
+
 function Auth() {
   const navigate = useNavigate();
+  const { redirect } = Route.useSearch();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const allowedFromAdmin = sessionStorage.getItem("admin-auth-entry") === "1";
-
-    if (!allowedFromAdmin) {
-      navigate({ to: "/", replace: true });
+  async function routeAfterAuth(userId: string) {
+    const custom = safeRedirect(redirect);
+    if (custom) {
+      // Custom return-to path (e.g. /tickets after the auth guard bounced).
+      window.location.assign(custom);
       return;
     }
+    if (await isAdminUser(userId)) {
+      navigate({ to: "/admin" });
+    } else {
+      navigate({ to: "/tickets" });
+    }
+  }
 
-    sessionStorage.removeItem("admin-auth-entry");
-
+  useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
-      if (data.user) navigate({ to: "/admin" });
+      if (data.user) void routeAfterAuth(data.user.id);
     });
-  }, [navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -55,20 +78,27 @@ function Auth() {
     }
     setLoading(true);
     if (mode === "signup") {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email: parsed.data.email,
         password: parsed.data.password,
-        options: { emailRedirectTo: `${window.location.origin}/admin` },
+        options: { emailRedirectTo: `${window.location.origin}/auth` },
       });
       setLoading(false);
       if (error) return toast.error(error.message);
-      toast.success("Account created. You can sign in now.");
-      setMode("signin");
+      if (data.user && !data.session) {
+        toast.success("Account created. Check your email to confirm, then sign in.");
+        setMode("signin");
+      } else if (data.session?.user) {
+        await routeAfterAuth(data.session.user.id);
+      } else {
+        toast.success("Account created. You can sign in now.");
+        setMode("signin");
+      }
     } else {
-      const { error } = await supabase.auth.signInWithPassword(parsed.data);
+      const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
       setLoading(false);
       if (error) return toast.error(error.message);
-      navigate({ to: "/admin" });
+      if (data.user) await routeAfterAuth(data.user.id);
     }
   }
 
@@ -83,12 +113,12 @@ function Auth() {
         </Link>
         <Card className="p-8 bg-card/80 backdrop-blur border-border shadow-card">
           <h1 className="font-display text-3xl font-bold">
-            Admin {mode === "signin" ? "Sign in" : "Sign up"}
+            {mode === "signin" ? "Sign in" : "Create account"}
           </h1>
           <p className="text-sm text-muted-foreground mt-2">
             {mode === "signin"
-              ? "Manage events and registrations."
-              : "The first signup becomes the admin."}
+              ? "Access your tickets and registrations."
+              : "One account for tickets, check-in and updates."}
           </p>
           <form onSubmit={onSubmit} className="mt-6 space-y-4">
             <div>

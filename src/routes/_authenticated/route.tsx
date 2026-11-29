@@ -3,13 +3,10 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) {
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("admin-auth-entry", "1");
-      }
-      throw redirect({ to: "/auth" });
+      throw redirect({ to: "/auth", search: { redirect: location.pathname } });
     }
     return { user: data.user };
   },

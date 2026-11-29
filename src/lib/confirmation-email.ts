@@ -108,6 +108,59 @@ export function confirmationHtml({
   `);
 }
 
+export function reminderSubject(event: ConfirmationEvent): string {
+  return `Tomorrow: ${event.title}`;
+}
+
+export function reminderHtml({
+  name,
+  event,
+  when,
+  eventUrl,
+  ticketsUrl,
+  ticketCode,
+  tierName,
+}: {
+  name: string;
+  event: ConfirmationEvent;
+  when: string;
+  eventUrl: string | null;
+  ticketsUrl: string | null;
+  ticketCode: string;
+  tierName: string | null;
+}): string {
+  const safeName = escapeHtml(name);
+  const safeTitle = escapeHtml(event.title);
+  const safeWhen = escapeHtml(when);
+  const safeLocation = event.location ? escapeHtml(event.location) : null;
+  const ticketLine =
+    tierName != null
+      ? `🎟️ ${escapeHtml(tierName)} · ${escapeHtml(ticketCode)}`
+      : `🎟️ Ticket ${escapeHtml(ticketCode)}`;
+
+  return shell(`
+    <h1 style="margin:0 0 8px;font-size:24px;color:#f1f5f9;">See you tomorrow, ${safeName}!</h1>
+    <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#94a3b8;">
+      A quick reminder that <strong style="color:#e2e8f0;">${safeTitle}</strong> is happening soon.
+    </p>
+    <div style="background-color:#0a0f1e;border:1px solid:#243056;border-radius:12px;padding:16px 20px;margin-bottom:24px;">
+      <div style="font-size:14px;color:#e2e8f0;margin-bottom:6px;">📅 ${safeWhen}</div>
+      ${safeLocation ? `<div style="font-size:14px;color:#e2e8f0;margin-bottom:6px;">📍 ${safeLocation}</div>` : ""}
+      <div style="font-size:14px;color:#e2e8f0;">${ticketLine}</div>
+    </div>
+    <p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#94a3b8;">
+      Have your ticket QR ready at the door — you'll find it on your tickets page.
+    </p>
+    ${
+      ticketsUrl
+        ? `<a href="${escapeHtml(ticketsUrl)}" style="display:inline-block;background-color:#2563eb;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:12px 28px;border-radius:10px;">View my ticket</a>`
+        : eventUrl
+          ? `<a href="${escapeHtml(eventUrl)}" style="display:inline-block;background-color:#2563eb;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:12px 28px;border-radius:10px;">View event details</a>`
+          : ""
+    }
+  `);
+}
+
 export function cancellationHtml({
   name,
   event,
