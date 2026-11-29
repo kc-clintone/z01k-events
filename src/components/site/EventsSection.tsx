@@ -1,14 +1,20 @@
 import { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { fetchEvents, type Event } from "@/lib/events-api";
+import { fetchEvents, fetchRegistrationCounts, type Event } from "@/lib/events-api";
 import { EventCard } from "./EventCard";
 import { RegisterDialog } from "./RegisterDialog";
-import { CalendarX } from "lucide-react";
+import { ArrowRight, CalendarX } from "lucide-react";
 
 export function EventsSection() {
   const { data: events = [], isLoading } = useQuery({ queryKey: ["events"], queryFn: fetchEvents });
+  const { data: counts } = useQuery({
+    queryKey: ["registration-counts"],
+    queryFn: fetchRegistrationCounts,
+    staleTime: 60_000,
+  });
   const [selected, setSelected] = useState<Event | null>(null);
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<string>("all");
@@ -51,7 +57,6 @@ export function EventsSection() {
               <SelectItem value="mini_conference">Mini Conferences</SelectItem>
               <SelectItem value="workshop">Workshops</SelectItem>
               <SelectItem value="meetup">Meetups</SelectItem>
-              <SelectItem value="Ttalks">Friday Tech Talks</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -79,13 +84,27 @@ export function EventsSection() {
               ) : (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {t.list.map((e) => (
-                    <EventCard key={e.id} event={e} onRegister={onRegister} />
+                    <EventCard
+                      key={e.id}
+                      event={e}
+                      registeredCount={counts?.get(e.id) ?? 0}
+                      onRegister={onRegister}
+                    />
                   ))}
                 </div>
               )}
             </TabsContent>
           ))}
         </Tabs>
+
+        <div className="mt-10 text-center">
+          <Link
+            to="/events"
+            className="inline-flex items-center gap-2 text-sm font-medium text-primary-glow hover:text-foreground transition-colors"
+          >
+            Browse all events <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
       <RegisterDialog event={selected} open={open} onOpenChange={setOpen} />
     </section>

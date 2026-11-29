@@ -16,6 +16,8 @@ export type Database = {
     Tables: {
       events: {
         Row: {
+          agenda: Json
+          capacity: number | null
           category: Database["public"]["Enums"]["event_category"]
           created_at: string
           date_time: string
@@ -24,12 +26,16 @@ export type Database = {
           id: string
           image_url: string | null
           location: string | null
+          map_url: string | null
           registration_url: string | null
+          speakers: Json
           status: Database["public"]["Enums"]["event_status"]
           title: string
           updated_at: string
         }
         Insert: {
+          agenda?: Json
+          capacity?: number | null
           category?: Database["public"]["Enums"]["event_category"]
           created_at?: string
           date_time: string
@@ -38,12 +44,16 @@ export type Database = {
           id?: string
           image_url?: string | null
           location?: string | null
+          map_url?: string | null
           registration_url?: string | null
+          speakers?: Json
           status?: Database["public"]["Enums"]["event_status"]
           title: string
           updated_at?: string
         }
         Update: {
+          agenda?: Json
+          capacity?: number | null
           category?: Database["public"]["Enums"]["event_category"]
           created_at?: string
           date_time?: string
@@ -52,7 +62,9 @@ export type Database = {
           id?: string
           image_url?: string | null
           location?: string | null
+          map_url?: string | null
           registration_url?: string | null
+          speakers?: Json
           status?: Database["public"]["Enums"]["event_status"]
           title?: string
           updated_at?: string
@@ -190,6 +202,17 @@ export type Database = {
       check_rate_limit: {
         Args: { _bucket: string; _max: number; _window: string }
         Returns: boolean
+      }
+      event_registration_count: {
+        Args: { _event_id: string }
+        Returns: number
+      }
+      event_registration_counts: {
+        Args: never
+        Returns: {
+          event_id: string
+          registered_count: number
+        }[]
       }
       has_role: {
         Args: {

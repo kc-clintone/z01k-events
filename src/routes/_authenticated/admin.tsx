@@ -18,8 +18,28 @@ import {
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Pencil, Trash2, Plus, LogOut, Calendar, Users, Image as ImageIcon, Upload, Share2 } from "lucide-react";
-import { fetchEvents, fetchGallery, type Event, type GalleryImage } from "@/lib/events-api";
+import {
+  Pencil,
+  Trash2,
+  Plus,
+  LogOut,
+  Calendar,
+  Users,
+  Image as ImageIcon,
+  Upload,
+  Share2,
+  X,
+} from "lucide-react";
+import {
+  fetchEvents,
+  fetchGallery,
+  parseAgenda,
+  parseSpeakers,
+  type AgendaItem,
+  type Event,
+  type GalleryImage,
+  type Speaker,
+} from "@/lib/events-api";
 
 const STATUS_OPTIONS: Array<{ value: Event["status"]; label: string }> = [
   { value: "upcoming", label: "Upcoming" },
@@ -443,10 +463,14 @@ function EventDialog({
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>(event?.image_url ?? "");
+  const [agenda, setAgenda] = useState<AgendaItem[]>(() => parseAgenda(event?.agenda));
+  const [speakers, setSpeakers] = useState<Speaker[]>(() => parseSpeakers(event?.speakers));
 
-  // Reset image when opening for a different event
+  // Reset controlled fields when opening for a different event
   useEffect(() => {
     setImageUrl(event?.image_url ?? "");
+    setAgenda(parseAgenda(event?.agenda));
+    setSpeakers(parseSpeakers(event?.speakers));
   }, [event, open]);
 
   async function handleFileUpload(file: File) {
@@ -485,16 +509,26 @@ function EventDialog({
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
+    const capacityRaw = String(fd.get("capacity") || "").trim();
+    const capacity = capacityRaw === "" ? null : Number(capacityRaw);
+    if (capacity !== null && (!Number.isInteger(capacity) || capacity < 0)) {
+      toast.error("Capacity must be a whole number of 0 or more (or empty for unlimited).");
+      return;
+    }
     const payload = {
       title: String(fd.get("title")).trim(),
       description: String(fd.get("description")).trim(),
       date_time: new Date(String(fd.get("date_time"))).toISOString(),
       ends_at: fd.get("ends_at") ? new Date(String(fd.get("ends_at"))).toISOString() : null,
       location: String(fd.get("location") || "").trim() || null,
+      map_url: String(fd.get("map_url") || "").trim() || null,
+      capacity,
       category: String(fd.get("category")) as "workshop" | "mini_conference" | "meetup",
       status: String(fd.get("status")) as Event["status"],
       image_url: imageUrl.trim() || null,
       registration_url: String(fd.get("registration_url") || "").trim() || null,
+      agenda: agenda.filter((item) => item.time.trim() || item.title.trim()),
+      speakers: speakers.filter((speaker) => speaker.name.trim()),
     };
     if (!payload.title || !payload.description) {
       toast.error("Title and description are required");
@@ -559,6 +593,32 @@ function EventDialog({
           <div>
             <Label htmlFor="location">Location</Label>
             <Input id="location" name="location" defaultValue={event?.location ?? ""} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label htmlFor="capacity">Capacity (optional)</Label>
+              <Input
+                id="capacity"
+                name="capacity"
+                type="number"
+                min={0}
+                step={1}
+                placeholder="Unlimited"
+                defaultValue={event?.capacity ?? ""}
+              />
+              <p className="text-[10px] text-muted-foreground mt-1">
+                Empty means unlimited. Registration closes when full.
+              </p>
+            </div>
+            <div>
+              <Label htmlFor="map_url">Map URL (optional)</Label>
+              <Input
+                id="map_url"
+                name="map_url"
+                defaultValue={event?.map_url ?? ""}
+                placeholder="https://maps.google.com/..."
+              />
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -633,6 +693,132 @@ function EventDialog({
               defaultValue={event?.registration_url ?? ""}
               placeholder="https://..."
             />
+            <p className="text-[10px] text-muted-foreground mt-1">
+              When set, the Register button links here instead of the built-in form.
+            </p>
+          </div>
+          <div>
+            <Label>Agenda</Label>
+            <div className="mt-2 space-y-2">
+              {agenda.map((item, i) => (
+                <div key={i} className="flex gap-2 items-start rounded-lg border border-border p-2">
+                  <Input
+                    value={item.time}
+                    onChange={(e) =>
+                      setAgenda((prev) =>
+                        prev.map((it, j) => (j === i ? { ...it, time: e.target.value } : it)),
+                      )
+                    }
+                    placeholder="2:00 PM"
+                    className="w-28 shrink-0"
+                    aria-label={`Agenda item ${i + 1} time`}
+                  />
+                  <div className="flex-1 space-y-2 min-w-0">
+                    <Input
+                      value={item.title}
+                      onChange={(e) =>
+                        setAgenda((prev) =>
+                          prev.map((it, j) => (j === i ? { ...it, title: e.target.value } : it)),
+                        )
+                      }
+                      placeholder="Session title"
+                      aria-label={`Agenda item ${i + 1} title`}
+                    />
+                    <Input
+                      value={item.description ?? ""}
+                      onChange={(e) =>
+                        setAgenda((prev) =>
+                          prev.map((it, j) =>
+                            j === i ? { ...it, description: e.target.value } : it,
+                          ),
+                        )
+                      }
+                      placeholder="Details (optional)"
+                      aria-label={`Agenda item ${i + 1} details`}
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => setAgenda((prev) => prev.filter((_, j) => j !== i))}
+                    aria-label={`Remove agenda item ${i + 1}`}
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </div>
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setAgenda((prev) => [...prev, { time: "", title: "" }])}
+              >
+                <Plus className="w-4 h-4 mr-1" /> Add agenda item
+              </Button>
+            </div>
+          </div>
+          <div>
+            <Label>Speakers</Label>
+            <div className="mt-2 space-y-2">
+              {speakers.map((speaker, i) => (
+                <div key={i} className="flex gap-2 items-start rounded-lg border border-border p-2">
+                  <div className="flex-1 space-y-2 min-w-0">
+                    <Input
+                      value={speaker.name}
+                      onChange={(e) =>
+                        setSpeakers((prev) =>
+                          prev.map((s, j) => (j === i ? { ...s, name: e.target.value } : s)),
+                        )
+                      }
+                      placeholder="Name"
+                      aria-label={`Speaker ${i + 1} name`}
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <Input
+                        value={speaker.role ?? ""}
+                        onChange={(e) =>
+                          setSpeakers((prev) =>
+                            prev.map((s, j) => (j === i ? { ...s, role: e.target.value } : s)),
+                          )
+                        }
+                        placeholder="Role / title"
+                        aria-label={`Speaker ${i + 1} role`}
+                      />
+                      <Input
+                        value={speaker.avatar_url ?? ""}
+                        onChange={(e) =>
+                          setSpeakers((prev) =>
+                            prev.map((s, j) =>
+                              j === i ? { ...s, avatar_url: e.target.value } : s,
+                            ),
+                          )
+                        }
+                        placeholder="Photo URL"
+                        aria-label={`Speaker ${i + 1} photo URL`}
+                      />
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => setSpeakers((prev) => prev.filter((_, j) => j !== i))}
+                    aria-label={`Remove speaker ${i + 1}`}
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </div>
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setSpeakers((prev) => [...prev, { name: "" }])}
+              >
+                <Plus className="w-4 h-4 mr-1" /> Add speaker
+              </Button>
+            </div>
           </div>
           <Button type="submit" variant="hero" className="w-full" disabled={saving}>
             {saving ? "Saving..." : event ? "Save changes" : "Create event"}

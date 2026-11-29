@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { Event } from "@/lib/events-api";
 import { useServerFn } from "@tanstack/react-start";
 import { registerForEvent } from "@/lib/submissions.functions";
+import { AddToCalendar } from "./AddToCalendar";
 import { CheckCircle2 } from "lucide-react";
 
 const schema = z.object({
@@ -21,6 +22,8 @@ const schema = z.object({
 export function RegisterDialog({ event, open, onOpenChange }: { event: Event | null; open: boolean; onOpenChange: (v: boolean) => void }) {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState("");
   const submit = useServerFn(registerForEvent);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -35,7 +38,7 @@ export function RegisterDialog({ event, open, onOpenChange }: { event: Event | n
     }
     setSubmitting(true);
     try {
-      await submit({
+      const result = await submit({
         data: {
           event_id: event.id,
           full_name: parsed.data.full_name,
@@ -45,8 +48,10 @@ export function RegisterDialog({ event, open, onOpenChange }: { event: Event | n
           linkedin_url: parsed.data.linkedin_url || "",
         },
       });
+      setEmailSent(result.emailSent);
+      setRegisteredEmail(parsed.data.email);
       setDone(true);
-      toast.success("You're registered! Check your email for confirmation.");
+      toast.success("You're registered!");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Registration failed");
     } finally {
@@ -62,12 +67,21 @@ export function RegisterDialog({ event, open, onOpenChange }: { event: Event | n
   return (
     <Dialog open={open} onOpenChange={handleOpen}>
       <DialogContent className="sm:max-w-md">
-        {done ? (
+        {done && event ? (
           <div className="py-8 text-center">
             <CheckCircle2 className="w-14 h-14 text-primary mx-auto mb-4" />
             <h3 className="font-display text-2xl font-bold">You're in!</h3>
-            <p className="text-muted-foreground mt-2 text-sm">We'll email you with details before {event?.title}.</p>
-            <Button className="mt-6" variant="hero" onClick={() => handleOpen(false)}>Close</Button>
+            <p className="text-muted-foreground mt-2 text-sm">
+              {emailSent
+                ? `Confirmation email with a calendar invite is on its way to ${registeredEmail}.`
+                : `Your spot for ${event.title} is reserved.`}
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <AddToCalendar event={event} size="sm" />
+              <Button variant="hero" size="sm" onClick={() => handleOpen(false)}>
+                Done
+              </Button>
+            </div>
           </div>
         ) : (
           <>
