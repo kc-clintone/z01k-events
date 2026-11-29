@@ -1,12 +1,17 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
   categoryLabel,
   fetchRegistrationCount,
+  fetchTierCounts,
+  fetchTiers,
+  isTierOnSale,
   parseAgenda,
   parseSpeakers,
   spotsLeft,
+  tierSpotsLeft,
   type Event,
 } from "@/lib/events-api";
 import {
@@ -29,6 +34,7 @@ import {
   Navigation,
   Radio,
   Share2,
+  Ticket,
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -96,6 +102,17 @@ export const Route = createFileRoute("/events/$id")({
 function EventPage() {
   const { event, registered } = Route.useLoaderData();
   const [open, setOpen] = useState(false);
+  const [preselectedTier, setPreselectedTier] = useState<string | null>(null);
+  const { data: tiers = [] } = useQuery({
+    queryKey: ["tiers", event.id],
+    queryFn: () => fetchTiers(event.id),
+    staleTime: 60_000,
+  });
+  const { data: tierCounts } = useQuery({
+    queryKey: ["tier-counts", event.id],
+    queryFn: () => fetchTierCounts(event.id),
+    staleTime: 60_000,
+  });
   const isLive = event.status === "live";
   const isCompleted = event.status === "completed";
   const isCancelled = event.status === "cancelled";
@@ -259,7 +276,7 @@ function EventPage() {
                 </Button>
               ) : (
                 <Button variant="hero" size="lg" onClick={() => setOpen(true)}>
-                  {isLive ? "Join Now" : "Register"}
+                  {isLive ? "Join Now" : event.requires_approval ? "Request to join" : "Register"}
                 </Button>
               ))}
             {soldOut && (
@@ -272,6 +289,56 @@ function EventPage() {
               <Share2 className="w-4 h-4 mr-2" /> Share
             </Button>
           </div>
+
+          {tiers.length > 0 && !isPast && (
+            <section className="mt-12">
+              <h2 className="font-display text-2xl font-bold mb-4 flex items-center gap-2">
+                <Ticket className="w-5 h-5 text-primary-glow" /> Tickets
+              </h2>
+              <div className="space-y-3">
+                {tiers.map((tier) => {
+                  const onSale = isTierOnSale(tier);
+                  const left = tierSpotsLeft(tier, tierCounts?.get(tier.id) ?? 0);
+                  const full = left !== null && left <= 0;
+                  return (
+                    <div
+                      key={tier.id}
+                      className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-border bg-card/60 p-4"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <div className="font-semibold">{tier.name}</div>
+                        {tier.description && (
+                          <p className="text-sm text-muted-foreground mt-0.5">{tier.description}</p>
+                        )}
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {!onSale
+                            ? "Not on sale right now"
+                            : full
+                              ? "Full — join the waitlist"
+                              : left !== null
+                                ? `${left} of ${tier.quantity} left`
+                                : "Available"}
+                        </p>
+                      </div>
+                      {canRegister && !event.registration_url && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={!onSale}
+                          onClick={() => {
+                            setPreselectedTier(tier.id);
+                            setOpen(true);
+                          }}
+                        >
+                          {full ? "Join waitlist" : "Select"}
+                        </Button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           <section className="mt-12">
             <h2 className="font-display text-2xl font-bold mb-4">About this event</h2>
@@ -368,7 +435,15 @@ function EventPage() {
         </div>
       </main>
       <Footer />
-      <RegisterDialog event={event} open={open} onOpenChange={setOpen} />
+      <RegisterDialog
+        event={event}
+        open={open}
+        defaultTierId={preselectedTier}
+        onOpenChange={(v) => {
+          if (!v) setPreselectedTier(null);
+          setOpen(v);
+        }}
+      />
     </div>
   );
 }

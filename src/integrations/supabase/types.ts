@@ -20,6 +20,7 @@ export type Database = {
           capacity: number | null
           category: Database["public"]["Enums"]["event_category"]
           created_at: string
+          custom_questions: Json
           date_time: string
           description: string
           ends_at: string | null
@@ -28,6 +29,7 @@ export type Database = {
           location: string | null
           map_url: string | null
           registration_url: string | null
+          requires_approval: boolean
           speakers: Json
           status: Database["public"]["Enums"]["event_status"]
           title: string
@@ -38,6 +40,7 @@ export type Database = {
           capacity?: number | null
           category?: Database["public"]["Enums"]["event_category"]
           created_at?: string
+          custom_questions?: Json
           date_time: string
           description: string
           ends_at?: string | null
@@ -46,6 +49,7 @@ export type Database = {
           location?: string | null
           map_url?: string | null
           registration_url?: string | null
+          requires_approval?: boolean
           speakers?: Json
           status?: Database["public"]["Enums"]["event_status"]
           title: string
@@ -56,6 +60,7 @@ export type Database = {
           capacity?: number | null
           category?: Database["public"]["Enums"]["event_category"]
           created_at?: string
+          custom_questions?: Json
           date_time?: string
           description?: string
           ends_at?: string | null
@@ -64,6 +69,7 @@ export type Database = {
           location?: string | null
           map_url?: string | null
           registration_url?: string | null
+          requires_approval?: boolean
           speakers?: Json
           status?: Database["public"]["Enums"]["event_status"]
           title?: string
@@ -94,6 +100,44 @@ export type Database = {
           image_url?: string
         }
         Relationships: []
+      }
+      promo_codes: {
+        Row: {
+          code: string
+          created_at: string
+          discount_percent: number | null
+          event_id: string
+          id: string
+          max_uses: number | null
+          used_count: number
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          discount_percent?: number | null
+          event_id: string
+          id?: string
+          max_uses?: number | null
+          used_count?: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          discount_percent?: number | null
+          event_id?: string
+          id?: string
+          max_uses?: number | null
+          used_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promo_codes_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       newsletter_subscribers: {
         Row: {
@@ -133,6 +177,7 @@ export type Database = {
       }
       registrations: {
         Row: {
+          answers: Json
           created_at: string
           email: string
           event_id: string
@@ -141,8 +186,12 @@ export type Database = {
           id: string
           linkedin_url: string | null
           phone: string
+          status: Database["public"]["Enums"]["registration_status"]
+          ticket_code: string
+          tier_id: string | null
         }
         Insert: {
+          answers?: Json
           created_at?: string
           email: string
           event_id: string
@@ -151,8 +200,12 @@ export type Database = {
           id?: string
           linkedin_url?: string | null
           phone: string
+          status?: Database["public"]["Enums"]["registration_status"]
+          ticket_code: string
+          tier_id?: string | null
         }
         Update: {
+          answers?: Json
           created_at?: string
           email?: string
           event_id?: string
@@ -161,6 +214,9 @@ export type Database = {
           id?: string
           linkedin_url?: string | null
           phone?: string
+          status?: Database["public"]["Enums"]["registration_status"]
+          ticket_code?: string
+          tier_id?: string | null
         }
         Relationships: [
           {
@@ -168,6 +224,73 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "registrations_tier_id_fkey"
+            columns: ["tier_id"]
+            isOneToOne: false
+            referencedRelation: "ticket_tiers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ticket_tiers: {
+        Row: {
+          created_at: string
+          currency: string
+          description: string | null
+          event_id: string
+          id: string
+          name: string
+          price_cents: number
+          promo_code_id: string | null
+          quantity: number | null
+          sale_end: string | null
+          sale_start: string | null
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          description?: string | null
+          event_id: string
+          id?: string
+          name: string
+          price_cents?: number
+          promo_code_id?: string | null
+          quantity?: number | null
+          sale_end?: string | null
+          sale_start?: string | null
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          description?: string | null
+          event_id?: string
+          id?: string
+          name?: string
+          price_cents?: number
+          promo_code_id?: string | null
+          quantity?: number | null
+          sale_end?: string | null
+          sale_start?: string | null
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_tiers_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_tiers_promo_code_id_fkey"
+            columns: ["promo_code_id"]
+            isOneToOne: false
+            referencedRelation: "promo_codes"
             referencedColumns: ["id"]
           },
         ]
@@ -214,6 +337,13 @@ export type Database = {
           registered_count: number
         }[]
       }
+      tier_registration_counts: {
+        Args: { _event_id: string }
+        Returns: {
+          tier_id: string
+          registered_count: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -231,6 +361,7 @@ export type Database = {
         | "completed"
         | "cancelled"
         | "postponed"
+      registration_status: "pending" | "confirmed" | "waitlisted" | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -361,6 +492,7 @@ export const Constants = {
       app_role: ["admin", "user"],
       event_category: ["workshop", "mini_conference", "meetup"],
       event_status: ["upcoming", "live", "completed", "cancelled", "postponed"],
+      registration_status: ["pending", "confirmed", "waitlisted", "cancelled"],
     },
   },
 } as const

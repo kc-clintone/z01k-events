@@ -25,6 +25,13 @@ export function EventCard({
   const remaining = spotsLeft(event, registeredCount);
   const soldOut = remaining !== null && remaining <= 0 && !isLive;
   const canRegister = !isCompleted && !isCancelled && !soldOut;
+  const registerLabel = isLive
+    ? "Join Now"
+    : isPostponed
+      ? "Register (Postponed)"
+      : event.requires_approval
+        ? "Request to join"
+        : "Register";
 
   const attendance = soldOut
     ? "Sold out"
@@ -158,7 +165,7 @@ export function EventCard({
             event.registration_url ? (
               <Button variant={isLive ? "hero" : "outline"} className="flex-1" asChild>
                 <a href={event.registration_url} target="_blank" rel="noreferrer">
-                  {isLive ? "Join Now" : isPostponed ? "Register (Postponed)" : "Register"}
+                  {registerLabel}
                 </a>
               </Button>
             ) : (
@@ -167,7 +174,7 @@ export function EventCard({
                 variant={isLive ? "hero" : "outline"}
                 className="flex-1"
               >
-                {isLive ? "Join Now" : isPostponed ? "Register (Postponed)" : "Register"}
+                {registerLabel}
               </Button>
             )
           ) : (

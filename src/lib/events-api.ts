@@ -6,6 +6,10 @@ export type Event = Tables<"events">;
 export type EventInsert = TablesInsert<"events">;
 export type EventUpdate = TablesUpdate<"events">;
 export type GalleryImage = Tables<"gallery_images">;
+export type TicketTier = Tables<"ticket_tiers">;
+export type PromoCode = Tables<"promo_codes">;
+export type Registration = Tables<"registrations">;
+export type RegistrationStatus = Registration["status"];
 
 export const categoryLabel: Record<Event["category"], string> = {
   workshop: "Workshop",
@@ -41,6 +45,16 @@ export function parseSpeakers(value: unknown): Speaker[] {
   if (!parsed.success) return [];
   return parsed.data.filter((speaker) => speaker.name.trim());
 }
+
+export { customQuestionSchema, parseCustomQuestions, newQuestionId } from "./questions";
+export type { CustomQuestion } from "./questions";
+
+export const registrationStatusLabel: Record<RegistrationStatus, string> = {
+  pending: "Pending review",
+  confirmed: "Confirmed",
+  waitlisted: "Waitlisted",
+  cancelled: "Cancelled",
+};
 
 // --- Queries -----------------------------------------------------------------
 
@@ -87,4 +101,39 @@ export async function fetchRegistrationCounts(): Promise<Map<string, number>> {
 export function spotsLeft(event: Event, registered: number): number | null {
   if (event.capacity == null) return null;
   return Math.max(0, event.capacity - registered);
+}
+
+export async function fetchTiers(eventId: string): Promise<TicketTier[]> {
+  const { data, error } = await supabase
+    .from("ticket_tiers")
+    .select("*")
+    .eq("event_id", eventId)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function fetchTierCounts(eventId: string): Promise<Map<string, number>> {
+  const { data, error } = await supabase.rpc("tier_registration_counts", {
+    _event_id: eventId,
+  });
+  if (error) throw error;
+  const map = new Map<string, number>();
+  for (const row of data ?? []) {
+    map.set(row.tier_id, Number(row.registered_count));
+  }
+  return map;
+}
+
+/** A tier is buyable only inside its sale window (when set). */
+export function isTierOnSale(tier: TicketTier, now: Date = new Date()): boolean {
+  if (tier.sale_start && new Date(tier.sale_start) > now) return false;
+  if (tier.sale_end && new Date(tier.sale_end) < now) return false;
+  return true;
+}
+
+export function tierSpotsLeft(tier: TicketTier, registered: number): number | null {
+  if (tier.quantity == null) return null;
+  return Math.max(0, tier.quantity - registered);
 }
