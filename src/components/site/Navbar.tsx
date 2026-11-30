@@ -1,7 +1,9 @@
-import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { LogOut, Menu, Ticket, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/use-auth";
+import { supabase } from "@/integrations/supabase/client";
 
 const links = [
   { href: "/#about", label: "About" },
@@ -11,6 +13,14 @@ const links = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const { user, isAdmin } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleSignOut() {
+    await supabase.auth.signOut();
+    setOpen(false);
+    navigate({ to: "/", replace: true });
+  }
 
   return (
     <header className="fixed top-0 inset-x-0 z-50 backdrop-blur-xl bg-background/60 border-b border-border/50">
@@ -39,8 +49,33 @@ export function Navbar() {
               {l.label}
             </a>
           ))}
+          {user && (
+            <Link
+              to="/tickets"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              My tickets
+            </Link>
+          )}
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Admin
+            </Link>
+          )}
         </nav>
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-2">
+          {user ? (
+            <Button variant="ghost" size="sm" onClick={handleSignOut}>
+              <LogOut className="w-4 h-4 mr-1" /> Sign out
+            </Button>
+          ) : (
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/auth">Sign in</Link>
+            </Button>
+          )}
           <Button asChild variant="hero" size="sm">
             <Link to="/events">View Events</Link>
           </Button>
@@ -72,6 +107,40 @@ export function Navbar() {
               {l.label}
             </a>
           ))}
+          {user && (
+            <Link
+              to="/tickets"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 text-sm text-muted-foreground"
+            >
+              <Ticket className="w-4 h-4" /> My tickets
+            </Link>
+          )}
+          {isAdmin && (
+            <Link
+              to="/admin"
+              onClick={() => setOpen(false)}
+              className="block text-sm text-muted-foreground"
+            >
+              Admin
+            </Link>
+          )}
+          {user ? (
+            <button
+              onClick={handleSignOut}
+              className="flex items-center gap-2 text-sm text-muted-foreground"
+            >
+              <LogOut className="w-4 h-4" /> Sign out
+            </button>
+          ) : (
+            <Link
+              to="/auth"
+              onClick={() => setOpen(false)}
+              className="block text-sm text-muted-foreground"
+            >
+              Sign in
+            </Link>
+          )}
           <Button asChild variant="hero" size="sm" className="w-full">
             <Link to="/events" onClick={() => setOpen(false)}>
               View Events

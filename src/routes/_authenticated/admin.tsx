@@ -201,6 +201,9 @@ function AdminPage() {
             <span className="font-display font-bold">Admin Dashboard</span>
           </div>
           <div className="flex items-center gap-2">
+            <Link to="/admin/check-in" className="text-sm text-muted-foreground hover:text-foreground">
+              Check-in
+            </Link>
             <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
               View site
             </Link>

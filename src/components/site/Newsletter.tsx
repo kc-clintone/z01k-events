@@ -26,7 +26,7 @@ export function Newsletter() {
     try {
       await submit({ data: { email: parsed.data.email } });
       setDone(true);
-      toast.success("Subscribed!");
+      toast.success("You're on the list.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -41,23 +41,34 @@ export function Newsletter() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,oklch(0.72_0.22_258/0.3),transparent_60%)]" />
           <div className="relative">
             <Mail className="w-10 h-10 text-primary-foreground mx-auto mb-4" />
-            <h2 className="font-display text-3xl sm:text-5xl font-bold text-primary-foreground">Stay in the loop.</h2>
+            <h2 className="font-display text-3xl sm:text-5xl font-bold text-primary-foreground">
+              Hear about the next one.
+            </h2>
             <p className="mt-4 text-primary-foreground/80 max-w-xl mx-auto">
-              Get updates on upcoming mini-conferences and tech meetups. One email when it matters.
+              One email per event — date, lineup, registration link. Nothing else.
             </p>
             {done ? (
-              <p className="mt-8 text-primary-foreground font-medium">✓ You're subscribed.</p>
+              <p className="mt-8 text-primary-foreground font-medium">
+                You're on the list — see you at the next one.
+              </p>
             ) : (
-              <form onSubmit={onSubmit} className="mt-8 flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+              <form
+                onSubmit={onSubmit}
+                className="mt-8 flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
+              >
                 <Input
                   name="email"
                   type="email"
                   required
-                  placeholder="you@email.com"
+                  placeholder="you@example.com"
                   className="bg-background/20 border-primary-foreground/30 text-primary-foreground placeholder:text-primary-foreground/60"
                 />
-                <Button type="submit" disabled={submitting} className="bg-background text-foreground hover:bg-background/90">
-                  {submitting ? "..." : "Subscribe"}
+                <Button
+                  type="submit"
+                  disabled={submitting}
+                  className="bg-background text-foreground hover:bg-background/90"
+                >
+                  {submitting ? "..." : "Notify me"}
                 </Button>
               </form>
             )}

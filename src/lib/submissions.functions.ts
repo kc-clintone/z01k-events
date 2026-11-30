@@ -27,6 +27,7 @@ const registrationSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(255),
   phone: z.string().trim().min(7).max(30),
   answers: z.record(z.string(), z.string().max(2000)).optional().default({}),
+  access_token: z.string().min(1).optional(),
 });
 
 const promoValidationSchema = z.object({
@@ -37,6 +38,21 @@ const promoValidationSchema = z.object({
 const adminStatusSchema = z.object({
   registration_id: z.string().uuid(),
   action: z.enum(["approve", "promote", "cancel"]),
+  access_token: z.string().min(1),
+});
+
+const claimSchema = z.object({
+  access_token: z.string().min(1),
+});
+
+const cancelMineSchema = z.object({
+  registration_id: z.string().uuid(),
+  access_token: z.string().min(1),
+});
+
+const checkInSchema = z.object({
+  ticket_code: z.string().trim().min(4).max(32),
+  action: z.enum(["checkin", "undo"]),
   access_token: z.string().min(1),
 });
 
@@ -124,6 +140,19 @@ export const registerForEvent = createServerFn({ method: "POST" })
     await enforceLimit(`register:email:${data.email}`, 5, 60 * 60);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Link the ticket to the signed-in account when a session token is sent.
+    // Guests (no token) can still register; they claim tickets by email later.
+    let userId: string | null = null;
+    if (data.access_token) {
+      const { data: authData, error: authErr } = await supabaseAdmin.auth.getUser(
+        data.access_token,
+      );
+      if (authErr || !authData.user) {
+        throw new Error("Your session expired. Please sign in again.");
+      }
+      userId = authData.user.id;
+    }
 
     const { data: event, error: eventErr } = await supabaseAdmin
       .from("events")
@@ -216,6 +245,7 @@ export const registerForEvent = createServerFn({ method: "POST" })
         .insert({
           event_id: data.event_id,
           tier_id: tier?.id ?? null,
+          user_id: userId,
           full_name: data.full_name,
           email: data.email,
           phone: data.phone,
@@ -249,6 +279,7 @@ export const registerForEvent = createServerFn({ method: "POST" })
             .from("registrations")
             .update({
               tier_id: tier?.id ?? null,
+              ...(userId ? { user_id: userId } : {}),
               full_name: data.full_name,
               phone: data.phone,
               answers,
@@ -477,6 +508,139 @@ export const adminSetRegistrationStatus = createServerFn({ method: "POST" })
     }
 
     return { ok: true, status: next };
+  });
+
+// --- Attendee accounts ------------------------------------------------------------
+
+async function getUserFromToken(accessToken: string): Promise<{ id: string; email: string }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.auth.getUser(accessToken);
+  if (error || !data.user?.email) throw new Error("Not authorized.");
+  return { id: data.user.id, email: data.user.email.toLowerCase() };
+}
+
+/** Link past guest registrations with a matching email to the signed-in user. */
+export const claimMyRegistrations = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => claimSchema.parse(input))
+  .handler(async ({ data }) => {
+    const ip = clientIp();
+    await enforceLimit(`claim:ip:${ip}`, 10, 60 * 60);
+    const user = await getUserFromToken(data.access_token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: claimed, error } = await supabaseAdmin
+      .from("registrations")
+      .update({ user_id: user.id })
+      .is("user_id", null)
+      .eq("email", user.email)
+      .select("id");
+    if (error) throw new Error(error.message);
+    return { ok: true, claimed: claimed.length };
+  });
+
+export const cancelMyRegistration = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => cancelMineSchema.parse(input))
+  .handler(async ({ data }) => {
+    const ip = clientIp();
+    await enforceLimit(`cancel:ip:${ip}`, 10, 60 * 60);
+    const user = await getUserFromToken(data.access_token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: reg, error: regErr } = await supabaseAdmin
+      .from("registrations")
+      .select("id, user_id, email, status, full_name")
+      .eq("id", data.registration_id)
+      .maybeSingle();
+    if (regErr) throw new Error(regErr.message);
+    if (!reg) throw new Error("Registration not found.");
+    const owns =
+      reg.user_id === user.id || (reg.user_id === null && reg.email.toLowerCase() === user.email);
+    if (!owns) throw new Error("Not authorized.");
+    if (reg.status === "cancelled") throw new Error("This registration is already cancelled.");
+
+    const { data: event, error: eventErr } = await supabaseAdmin
+      .from("registrations")
+      .select("events(title, date_time, ends_at, location)")
+      .eq("id", reg.id)
+      .single();
+    if (eventErr) throw new Error(eventErr.message);
+
+    const { error: updateErr } = await supabaseAdmin
+      .from("registrations")
+      .update({
+        status: "cancelled",
+        ...(reg.user_id ? {} : { user_id: user.id }),
+      })
+      .eq("id", reg.id);
+    if (updateErr) throw new Error(updateErr.message);
+
+    const joined = event.events as unknown as {
+      title: string;
+      date_time: string;
+      ends_at: string | null;
+      location: string | null;
+    } | null;
+    if (joined) {
+      await sendCancellationEmail({
+        to: reg.email,
+        name: reg.full_name,
+        event: joined,
+      }).catch((err) => console.error("Self-cancel email failed:", err));
+    }
+
+    return { ok: true };
+  });
+
+// --- Door check-in (admin) ------------------------------------------------------
+
+export const checkInRegistration = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => checkInSchema.parse(input))
+  .handler(async ({ data }) => {
+    await requireAdmin(data.access_token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: reg, error } = await supabaseAdmin
+      .from("registrations")
+      .select(
+        "id, full_name, email, status, ticket_code, checked_in_at, events(title, date_time), ticket_tiers(name)",
+      )
+      .eq("ticket_code", data.ticket_code.trim().toUpperCase())
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!reg) throw new Error("No registration found for this ticket code.");
+
+    const info = {
+      id: reg.id,
+      full_name: reg.full_name,
+      email: reg.email,
+      status: reg.status,
+      ticket_code: reg.ticket_code,
+      event_title: reg.events?.title ?? "—",
+      event_date_time: reg.events?.date_time ?? null,
+      tier_name: reg.ticket_tiers?.name ?? null,
+    };
+
+    if (data.action === "undo") {
+      const { error: undoErr } = await supabaseAdmin
+        .from("registrations")
+        .update({ checked_in_at: null })
+        .eq("id", reg.id);
+      if (undoErr) throw new Error(undoErr.message);
+      return { ...info, checked_in_at: null, already: false };
+    }
+
+    if (reg.status === "cancelled") {
+      throw new Error(`${reg.full_name}'s registration was cancelled.`);
+    }
+    if (reg.checked_in_at) {
+      return { ...info, checked_in_at: reg.checked_in_at, already: true };
+    }
+    const checkedInAt = new Date().toISOString();
+    const { error: updateErr } = await supabaseAdmin
+      .from("registrations")
+      .update({ checked_in_at: checkedInAt })
+      .eq("id", reg.id);
+    if (updateErr) throw new Error(updateErr.message);
+    return { ...info, checked_in_at: checkedInAt, already: false };
   });
 
 // --- Emails (Resend) ------------------------------------------------------------

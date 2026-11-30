@@ -31,6 +31,7 @@ import {
   type TicketTier,
 } from "@/lib/events-api";
 import { useServerFn } from "@tanstack/react-start";
+import { supabase } from "@/integrations/supabase/client";
 import { registerForEvent, validatePromoCode } from "@/lib/submissions.functions";
 import { AddToCalendar } from "./AddToCalendar";
 import { CheckCircle2, Clock, ListOrdered, Ticket } from "lucide-react";
@@ -183,6 +184,9 @@ export function RegisterDialog({
 
     setSubmitting(true);
     try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       const result = await submit({
         data: {
           event_id: event.id,
@@ -192,6 +196,7 @@ export function RegisterDialog({
           email: parsed.data.email,
           phone: parsed.data.phone,
           answers,
+          access_token: session?.access_token,
         },
       });
       setDone({
