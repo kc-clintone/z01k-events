@@ -2,10 +2,22 @@ import { Code2, Users, Rocket, Calendar } from "lucide-react";
 import { motion } from "framer-motion";
 
 const items = [
-  { icon: Code2, title: "Learn in public", body: "Workshops led by brilliant developers. Build, ship, repeat." },
-  { icon: Users, title: "Growing community", body: "A growing network of engineers, students and tech leads in Kisumu." },
-  { icon: Calendar, title: "Monthly cadence", body: "A mini-conference every month — talks, demos and hands-on tracks." },
-  { icon: Rocket, title: "Open to all", body: "Bring your curiosity. Free to attend, free to contribute." },
+  {
+    icon: Code2,
+    title: "Learn in public",
+    body: "Short talks and live demos from people doing the work — then you try it yourself.",
+  },
+  {
+    icon: Users,
+    title: "People, not just talks",
+    body: "Engineers, students and tech leads from across Kisumu. The hallway track is half the point.",
+  },
+  {
+    icon: Calendar,
+    title: "Monthly cadence",
+    body: "One mini-conference a month, with workshops in between. Regular enough to plan around.",
+  },
+  { icon: Rocket, title: "Open to all", body: "Free to attend. If you're curious, you qualify." },
 ];
 
 export function About() {
@@ -16,13 +28,15 @@ export function About() {
           <div>
             <div className="text-xs uppercase tracking-[0.2em] text-primary-glow mb-4">About</div>
             <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold leading-[1.05]">
-              A tech community built around <span className="text-gradient">learning, building & shipping things together</span>.
+              Software people in Kisumu, <span className="text-gradient">learning out loud</span>.
             </h2>
             <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
-              Zone01 Kisumu is a peer-learning tech community for software engineers, designers and curious builders. We run monthly mini-conferences and hands-on meetups/workshops focused on the craft of building — not the hype.
+              Zone01 Kisumu is a peer-learning community for people who build software — engineers,
+              designers, students and the curious. Every month we gather for a mini-conference;
+              between editions we run smaller workshops and meetups.
             </p>
             <p className="mt-4 text-muted-foreground leading-relaxed">
-              No gatekeeping. No pay-walls. Just developers helping each other get sharper.
+              No gatekeeping. No paywalls. Just developers helping each other get sharper.
             </p>
           </div>
 

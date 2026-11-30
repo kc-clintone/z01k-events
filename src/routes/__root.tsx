@@ -86,18 +86,31 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Zone01 Kisumu Tech Events — Mini-Conferences & Meetups" },
-      { name: "description", content: "Zone01 Kisumu's hub for monthly mini-conferences, workshops and community tech meetups in Kisumu." },
+      {
+        name: "description",
+        content:
+          "Zone01 Kisumu's hub for monthly mini-conferences, workshops and community tech meetups in Kisumu.",
+      },
       { name: "author", content: "Zone01 Kisumu" },
       { property: "og:title", content: "Zone01 Kisumu Tech Events" },
-      { property: "og:description", content: "Monthly mini-conferences and developer meetups in Kisumu." },
+      {
+        property: "og:description",
+        content: "Monthly mini-conferences and developer meetups in Kisumu.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Zone01Kisumu" },
+      { name: "theme-color", content: "#0B0F1A" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
+      },
+      {
+        rel: "icon",
+        type: "image/svg+xml",
+        href: "/favicon.svg",
       },
     ],
   }),

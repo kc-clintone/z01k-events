@@ -19,8 +19,11 @@ export function Gallery() {
           <Camera className="w-4 h-4" /> Gallery
         </div>
         <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold leading-[1.05] max-w-3xl">
-          Moments from <span className="text-gradient">past events</span>.
+          From <span className="text-gradient">the room</span>.
         </h2>
+        <p className="mt-4 text-muted-foreground max-w-2xl">
+          Photos from recent editions — talks, demos and the conversations in between.
+        </p>
 
         {isLoading && <p className="mt-8 text-sm text-muted-foreground">Loading gallery...</p>}
 
@@ -30,7 +33,7 @@ export function Gallery() {
 
         {!isLoading && !isError && images.length === 0 && (
           <div className="mt-8 rounded-xl border border-dashed border-border p-8 text-sm text-muted-foreground">
-            No gallery images yet.
+            Photos from our events will land here.
           </div>
         )}
 
