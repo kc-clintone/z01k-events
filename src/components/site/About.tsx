@@ -5,7 +5,7 @@ const items = [
   {
     icon: Code2,
     title: "Learn in public",
-    body: "Short talks and live demos from people doing the work — then you try it yourself.",
+    body: "Short talks and live demos from people doing the work. Then you try it yourself.",
   },
   {
     icon: Users,
@@ -31,7 +31,7 @@ export function About() {
               Software people in Kisumu, <span className="text-gradient">learning out loud</span>.
             </h2>
             <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
-              Zone01 Kisumu is a peer-learning community for people who build software — engineers,
+              Zone01 Kisumu is a peer-learning community for people who build software: engineers,
               designers, students and the curious. Every month we gather for a mini-conference;
               between editions we run smaller workshops and meetups.
             </p>

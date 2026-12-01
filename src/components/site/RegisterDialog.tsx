@@ -128,7 +128,7 @@ export function RegisterDialog({
       });
       setTierId(result.tiers[0].id);
       toast.success(
-        `Code applied — ${result.tiers.length} ticket${result.tiers.length > 1 ? "s" : ""} unlocked.`,
+        `Code applied: ${result.tiers.length} ticket${result.tiers.length > 1 ? "s" : ""} unlocked.`,
       );
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Invalid promo code.");
@@ -143,7 +143,7 @@ export function RegisterDialog({
       return { disabled: true, note: upcoming ? "Sales start soon" : "Sales ended" };
     }
     const left = tierSpotsLeft(tier, tierCounts?.get(tier.id) ?? 0);
-    if (left !== null && left <= 0) return { disabled: false, note: "Full — join waitlist" };
+    if (left !== null && left <= 0) return { disabled: false, note: "Full: join waitlist" };
     if (left !== null) return { disabled: false, note: `${left} left` };
     return { disabled: false, note: null };
   }
@@ -242,7 +242,7 @@ export function RegisterDialog({
               <DialogDescription>
                 {event?.requires_approval
                   ? "The organizers review every request."
-                  : "Reserve your spot — it's free."}
+                  : "Reserve your spot. It's free."}
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">

@@ -45,11 +45,11 @@ export function Newsletter() {
               Hear about the next one.
             </h2>
             <p className="mt-4 text-primary-foreground/80 max-w-xl mx-auto">
-              One email per event — date, lineup, registration link. Nothing else.
+              One email per event: date, lineup, registration link. Nothing else.
             </p>
             {done ? (
               <p className="mt-8 text-primary-foreground font-medium">
-                You're on the list — see you at the next one.
+                You're on the list. See you at the next one.
               </p>
             ) : (
               <form

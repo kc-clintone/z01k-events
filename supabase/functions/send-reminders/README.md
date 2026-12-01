@@ -9,7 +9,7 @@ Runs as a Supabase Edge Function, triggered by `pg_cron`.
 2. For each, finds `confirmed` registrations with `reminder_sent_at IS NULL`.
 3. Sends a reminder via Resend and stamps `reminder_sent_at` so nobody is emailed twice.
 
-Only confirmed attendees are emailed — pending and waitlisted registrations are skipped.
+Only confirmed attendees are emailed. Pending and waitlisted registrations are skipped.
 
 ## One-time setup
 

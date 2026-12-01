@@ -64,7 +64,7 @@ const STATUS_OPTIONS: Array<{ value: Event["status"]; label: string }> = [
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
-    meta: [{ title: "Admin — Zone01 Kisumu Events" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Admin | Zone01 Kisumu Events" }, { name: "robots", content: "noindex" }],
   }),
   component: AdminPage,
 });
@@ -1172,7 +1172,7 @@ function TicketingSection({ events }: { events: Event[] }) {
           <div className="mt-3 grid gap-3">
             {tiers.length === 0 && (
               <Card className="p-6 text-center text-sm text-muted-foreground">
-                No tiers — registrations use the event capacity directly.
+                No tiers. Registrations use the event capacity directly.
               </Card>
             )}
             {tiers.map((tier) => {
@@ -1425,7 +1425,7 @@ function TierDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">None — public tier</SelectItem>
+                <SelectItem value="none">None (public tier)</SelectItem>
                 {promos.map((p) => (
                   <SelectItem key={p.id} value={p.id}>
                     {p.code}
@@ -1604,7 +1604,7 @@ function RegistrationsPanel({ events }: { events: Event[] }) {
         action === "cancel"
           ? "Registration cancelled"
           : result.status === "waitlisted"
-            ? "Approved — moved to waitlist (event is full)"
+            ? "Approved into the waitlist (event is full)"
             : "Registration confirmed",
       );
       qc.invalidateQueries({ queryKey: ["registrations"] });
@@ -1737,7 +1737,7 @@ function RegistrationsPanel({ events }: { events: Event[] }) {
                       {r.ticket_code}
                     </td>
                     <td className="px-4 py-3 hidden md:table-cell text-muted-foreground">
-                      <div>{r.events?.title ?? "—"}</div>
+                      <div>{r.events?.title ?? "Unknown event"}</div>
                       {r.ticket_tiers?.name && (
                         <div className="text-xs">Tier: {r.ticket_tiers.name}</div>
                       )}

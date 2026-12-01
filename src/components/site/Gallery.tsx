@@ -22,7 +22,7 @@ export function Gallery() {
           From <span className="text-gradient">the room</span>.
         </h2>
         <p className="mt-4 text-muted-foreground max-w-2xl">
-          Photos from recent editions — talks, demos and the conversations in between.
+          Photos from recent editions: talks, demos and the conversations in between.
         </p>
 
         {isLoading && <p className="mt-8 text-sm text-muted-foreground">Loading gallery...</p>}

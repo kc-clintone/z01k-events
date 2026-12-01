@@ -11,7 +11,7 @@ import { Footer } from "@/components/site/Footer";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Zone01 Kisumu Tech Events — Mini-Conferences & Meetups" },
+      { title: "Zone01 Kisumu Tech Events | Mini-Conferences & Meetups" },
       { name: "description", content: "Monthly tech mini-conferences, workshops and meetups for Kisumu's developer community." },
       { property: "og:title", content: "Zone01 Kisumu Tech Events" },
       { property: "og:description", content: "Monthly tech mini-conferences, workshops and meetups in Kisumu." },

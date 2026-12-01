@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 const faqs: { q: string; a: ReactNode }[] = [
   {
     q: "Who can come?",
-    a: "Anyone interested in tech — students, self-taught builders, working engineers, designers. If you want to learn and you're happy to share what you know, you'll fit in.",
+    a: "Anyone interested in tech: students, self-taught builders, working engineers, designers. If you want to learn and you're happy to share what you know, you'll fit in.",
   },
   {
     q: "Do I need to know how to code?",
@@ -17,7 +17,7 @@ const faqs: { q: string; a: ReactNode }[] = [
   },
   {
     q: "Is it really free?",
-    a: "Yes — meetups and mini-conferences are free, always. If a special workshop ever has a cost (venue, materials), it'll say so on the event page before you register.",
+    a: "Yes. Meetups and mini-conferences are free, always. If a special workshop ever has a cost (venue, materials), it'll say so on the event page before you register.",
   },
   {
     q: "How often do you meet?",
@@ -25,7 +25,7 @@ const faqs: { q: string; a: ReactNode }[] = [
   },
   {
     q: "Can I speak or volunteer?",
-    a: "Please do — most of our speakers gave their first talk here. Talk to any organizer at an event about your topic and we'll help you shape it into a session.",
+    a: "Please do. Most of our speakers gave their first talk here. Talk to any organizer at an event about your topic and we'll help you shape it into a session.",
   },
 ];
 
