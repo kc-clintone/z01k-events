@@ -55,11 +55,11 @@ export const Route = createFileRoute("/events/$id")({
   },
   head: ({ loaderData }) => {
     const ev = loaderData?.event;
-    if (!ev) return { meta: [{ title: "Event — Zone01 Kisumu" }] };
+    if (!ev) return { meta: [{ title: "Event | Zone01 Kisumu" }] };
     const desc = ev.description.slice(0, 155);
     return {
       meta: [
-        { title: `${ev.title} — Zone01 Kisumu Events` },
+        { title: `${ev.title} | Zone01 Kisumu Events` },
         { name: "description", content: desc },
         { property: "og:title", content: ev.title },
         { property: "og:description", content: desc },
@@ -314,7 +314,7 @@ function EventPage() {
                           {!onSale
                             ? "Not on sale right now"
                             : full
-                              ? "Full — join the waitlist"
+                              ? "Full: join the waitlist"
                               : left !== null
                                 ? `${left} of ${tier.quantity} left`
                                 : "Available"}
@@ -410,7 +410,7 @@ function EventPage() {
               <div className="rounded-2xl border border-border overflow-hidden bg-card/60">
                 {embedUrl && (
                   <iframe
-                    title={`Map — ${event.location ?? event.title}`}
+                    title={`Map: ${event.location ?? event.title}`}
                     src={embedUrl}
                     loading="lazy"
                     className="w-full h-64 sm:h-80 border-0"

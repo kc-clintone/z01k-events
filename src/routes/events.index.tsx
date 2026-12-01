@@ -20,7 +20,7 @@ import { CalendarX, Search } from "lucide-react";
 export const Route = createFileRoute("/events/")({
   head: () => ({
     meta: [
-      { title: "Browse Events — Zone01 Kisumu" },
+      { title: "Browse Events | Zone01 Kisumu" },
       {
         name: "description",
         content: "Browse upcoming tech mini-conferences, workshops and meetups in Kisumu.",
@@ -130,7 +130,7 @@ function EventsPage() {
                   {query || category !== "all"
                     ? "No events match your filters."
                     : tab === "upcoming"
-                      ? "No upcoming events yet — check back soon."
+                      ? "No upcoming events yet. Check back soon."
                       : "Past events will appear here."}
                 </div>
               ) : (

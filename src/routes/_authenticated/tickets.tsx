@@ -19,7 +19,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/tickets")({
   head: () => ({
-    meta: [{ title: "My tickets — Zone01 Kisumu Events" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "My tickets | Zone01 Kisumu Events" }, { name: "robots", content: "noindex" }],
   }),
   component: TicketsPage,
 });
@@ -173,7 +173,7 @@ function TicketsPage() {
               {
                 value: "upcoming",
                 list: upcoming,
-                empty: "No upcoming tickets — go find an event!",
+                empty: "No upcoming tickets. Go find an event!",
               },
               { value: "past", list: past, empty: "No past tickets yet." },
             ] as const
@@ -227,12 +227,12 @@ function TicketsPage() {
                           </div>
                           {reg.status === "pending" && (
                             <p className="text-xs text-yellow-400 mt-2">
-                              Under review — your QR code activates once approved.
+                              Under review. Your QR code activates once approved.
                             </p>
                           )}
                           {reg.status === "waitlisted" && (
                             <p className="text-xs text-muted-foreground mt-2">
-                              You're on the waitlist — we'll email you if a spot opens up.
+                              You're on the waitlist. We'll email you if a spot opens up.
                             </p>
                           )}
                           <div className="mt-4 flex flex-wrap gap-2">

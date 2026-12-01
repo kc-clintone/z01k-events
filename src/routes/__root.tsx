@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Zone01 Kisumu Tech Events — Mini-Conferences & Meetups" },
+      { title: "Zone01 Kisumu Tech Events | Mini-Conferences & Meetups" },
       {
         name: "description",
         content:

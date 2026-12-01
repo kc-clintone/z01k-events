@@ -50,7 +50,7 @@ export function formatEventTime(iso: string): string {
   return `${hour}:${minute} ${dayPeriod}`.trim();
 }
 
-/** "2:00 – 4:00 PM EAT", or just the start time when there is no end. */
+/** "2:00 to 4:00 PM EAT", or just the start time when there is no end. */
 export function formatEventTimeRange(startIso: string, endIso: string | null): string {
   if (!endIso) return `${formatEventTime(startIso)} ${EVENT_TIME_ZONE_LABEL}`;
   const start = new Intl.DateTimeFormat("en-US", {
@@ -58,7 +58,7 @@ export function formatEventTimeRange(startIso: string, endIso: string | null): s
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(startIso));
-  return `${start.replace(/\s?[AP]M$/i, "")} – ${formatEventTime(endIso)} ${EVENT_TIME_ZONE_LABEL}`;
+  return `${start.replace(/\s?[AP]M$/i, "")} to ${formatEventTime(endIso)} ${EVENT_TIME_ZONE_LABEL}`;
 }
 
 /** Month/day fragments for a Luma-style calendar badge. */

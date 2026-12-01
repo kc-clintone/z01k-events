@@ -15,7 +15,7 @@ import { ArrowLeft, CameraOff, CheckCircle2, RotateCcw, Undo2, XCircle } from "l
 
 export const Route = createFileRoute("/_authenticated/admin/check-in")({
   head: () => ({
-    meta: [{ title: "Check-in — Zone01 Kisumu Events" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Check-in | Zone01 Kisumu Events" }, { name: "robots", content: "noindex" }],
   }),
   component: CheckInPage,
 });
@@ -195,7 +195,7 @@ function CheckInPage() {
           )}
           {paused && !cameraError && (
             <p className="text-xs text-muted-foreground text-center mt-2">
-              Paused — resuming scan…
+              Paused. Resuming scan…
             </p>
           )}
         </Card>

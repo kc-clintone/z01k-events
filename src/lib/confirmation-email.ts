@@ -69,7 +69,7 @@ export function confirmationHtml({
 
   const headline =
     status === "pending"
-      ? `Thanks, ${safeName} — request received!`
+      ? `Thanks, ${safeName}. Request received!`
       : status === "waitlisted"
         ? `You're on the waitlist, ${safeName}.`
         : `You're in, ${safeName}!`;
@@ -96,7 +96,7 @@ export function confirmationHtml({
     </div>
     ${
       status === "confirmed"
-        ? `<p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#94a3b8;">A calendar invite (.ics) is attached — open it to add the event to your calendar. Keep your ticket code; you'll need it at check-in.</p>`
+        ? `<p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#94a3b8;">A calendar invite (.ics) is attached. Open it to add the event to your calendar. Keep your ticket code; you'll need it at check-in.</p>`
         : ""
     }
     ${
@@ -149,7 +149,7 @@ export function reminderHtml({
       <div style="font-size:14px;color:#e2e8f0;">${ticketLine}</div>
     </div>
     <p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#94a3b8;">
-      Have your ticket QR ready at the door — you'll find it on your tickets page.
+      Have your ticket QR ready at the door. You'll find it on your tickets page.
     </p>
     ${
       ticketsUrl

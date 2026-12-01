@@ -461,7 +461,7 @@ export const adminSetRegistrationStatus = createServerFn({ method: "POST" })
       if (reg.status !== "waitlisted") {
         throw new Error("Only waitlisted registrations can be promoted.");
       }
-      if (!(await hasSpace())) throw new Error("No open spots — the event or tier is still full.");
+      if (!(await hasSpace())) throw new Error("No open spots. The event or tier is still full.");
       next = "confirmed";
     } else {
       if (reg.status === "cancelled") throw new Error("Registration is already cancelled.");
@@ -614,7 +614,7 @@ export const checkInRegistration = createServerFn({ method: "POST" })
       email: reg.email,
       status: reg.status,
       ticket_code: reg.ticket_code,
-      event_title: reg.events?.title ?? "—",
+      event_title: reg.events?.title ?? "Unknown event",
       event_date_time: reg.events?.date_time ?? null,
       tier_name: reg.ticket_tiers?.name ?? null,
     };

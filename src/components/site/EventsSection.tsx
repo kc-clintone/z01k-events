@@ -70,7 +70,7 @@ export function EventsSection() {
 
           {[
             { value: "live", list: live, emptyMsg: "No events live right now." },
-            { value: "upcoming", list: upcoming, emptyMsg: "No upcoming events yet — check back soon." },
+            { value: "upcoming", list: upcoming, emptyMsg: "No upcoming events yet. Check back soon." },
             { value: "past", list: completed, emptyMsg: "Past events will appear here." },
           ].map((t) => (
             <TabsContent key={t.value} value={t.value} className="mt-8">

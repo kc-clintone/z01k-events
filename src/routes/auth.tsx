@@ -15,7 +15,7 @@ export const Route = createFileRoute("/auth")({
     redirect: typeof search.redirect === "string" ? search.redirect : undefined,
   }),
   head: () => ({
-    meta: [{ title: "Sign in — Zone01 Kisumu Events" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Sign in | Zone01 Kisumu Events" }, { name: "robots", content: "noindex" }],
   }),
   component: Auth,
 });
